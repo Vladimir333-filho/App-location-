@@ -62,12 +62,12 @@ Deno.serve(async (req: Request) => {
       title: "Teste de notificações QuotaMob",
       body: "As notificações push do QuotaMob estão a funcionar.",
       url: "/admin/aprovacoes",
-      tag: \`quotamob-push-test-\${Date.now()}\`,
+      tag: `quotamob-push-test-${Date.now()}`,
     } : {
       title: "Novo pagamento recebido",
       body: "Um motorista enviou um comprovativo. Abre o QuotaMob para analisar.",
       url: "/admin/aprovacoes",
-      tag: \`quotamob-payment-\${event.payment_id}\`,
+      tag: `quotamob-payment-${event.payment_id}`,
     });
 
     let sent = 0;
