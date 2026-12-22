@@ -88,6 +88,7 @@ Deno.serve(async (req: Request) => {
       return json({
         success: true,
         message: "Se o número estiver registado, receberá um código de verificação.",
+        // O simulador determinístico não cria sessão otp_id nem devolve código variável.
         otp_id: sandbox ? "sandbox-deterministic" : result.otp_id,
         expires_in: sandbox ? null : (result.expires_in ?? 300),
         ...(sandbox ? { test_code: "123456" } : {}),
