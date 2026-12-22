@@ -31,7 +31,7 @@ function normalizePhone(value: unknown): { local: string; international: string 
   const digits = value.replace(/\D/g, "");
   const local = digits.startsWith("244") ? digits.slice(3) : digits;
   if (!/^9\d{8}$/.test(local)) return null;
-  return { local, international: \`+244\${local}\` };
+  return { local, international: `+244${local}` };
 }
 
 Deno.serve(async (req: Request) => {
@@ -50,8 +50,8 @@ Deno.serve(async (req: Request) => {
     if (!phone) return json({ error: "Introduza um número angolano válido." }, 400, origin);
 
     const lookup = await fetch(
-      \`\${SUPABASE_URL}/rest/v1/motoristas?telefone=eq.\${phone.local}&ativo=eq.true&select=id&limit=1\`,
-      { headers: { apikey: SERVICE_ROLE_KEY, Authorization: \`Bearer \${SERVICE_ROLE_KEY}\` } },
+      `${SUPABASE_URL}/rest/v1/motoristas?telefone=eq.${phone.local}&ativo=eq.true&select=id&limit=1`,
+      { headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` } },
     );
     if (!lookup.ok) return json({ error: "Não foi possível processar o pedido." }, 503, origin);
     const drivers = await lookup.json();
@@ -66,12 +66,12 @@ Deno.serve(async (req: Request) => {
       // Não revelar se o número existe. Só enviar para números activos registados.
       if (!driverId) return json({ success: true, message: "Se o número estiver registado, receberá um código de verificação." }, 200, origin);
 
-      const sent = await fetch(\`\${base}/send\`, {
+      const sent = await fetch(`${base}/send`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-API-Key": KAMBA_KEY,
-          "Idempotency-Key": \`qm-reset-\${crypto.randomUUID()}\`,
+          "Idempotency-Key": `qm-reset-${crypto.randomUUID()}`,
         },
         body: JSON.stringify({ phone: phone.international }),
       });
@@ -102,7 +102,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Código inválido ou expirado, ou dados incompletos." }, 400, origin);
       }
 
-      const verified = await fetch(\`\${base}/verify\`, {
+      const verified = await fetch(`${base}/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-API-Key": KAMBA_KEY },
         body: JSON.stringify(sandbox
@@ -124,12 +124,12 @@ Deno.serve(async (req: Request) => {
         }, 200, origin);
       }
 
-      const updated = await fetch(\`\${SUPABASE_URL}/auth/v1/admin/users/\${driverId}\`, {
+      const updated = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${driverId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           apikey: SERVICE_ROLE_KEY,
-          Authorization: \`Bearer \${SERVICE_ROLE_KEY}\`,
+          Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
         },
         body: JSON.stringify({ password: newPassword }),
       });
